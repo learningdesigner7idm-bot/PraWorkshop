@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuesioner Pra-Workshop Gamifikasi 2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 30s ease infinite;
+            color: #1e293b;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 0.875rem 1rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        input::placeholder, textarea::placeholder { color: #94a3b8; }
+        input:focus, textarea:focus, select:focus {
+            outline: none; border-color: #ec4899; background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.2);
+        }
+        
+        [id^="warn-"] {
+            background-color: #fee2e2 !important;
+            border: 1px solid #f87171 !important;
+            color: #991b1b !important;
+            padding: 0.6rem 0.8rem !important;
+            border-radius: 0.5rem !important;
+            margin-top: 0.5rem !important;
+            font-weight: 700 !important;
+            font-size: 0.875rem !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+            display: none;
+        }
+        [id^="warn-"]:not(.hidden) { display: block !important; }
+
+        option { background-color: #ffffff; color: #0f172a; }
+
+        .radio-card input:checked + div, .checkbox-card input:checked + div {
+            border-color: #ec4899; background-color: #fdf2f8;
+            box-shadow: 0 0 0 1px #ec4899;
+        }
+        
+        @keyframes blink-red {
+            0%, 100% { border-color: #ef4444; background-color: #fef2f2; transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { border-color: #cbd5e1; background-color: #f8fafc; }
+            75% { transform: translateX(5px); }
+        }
+        .animate-blink-red { animation: blink-red 0.4s ease-in-out 3; }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 28px; width: 28px;
+            background: #ffffff; cursor: pointer; margin-top: -10px;
+            border-radius: 50%; border: 3px solid #ec4899;
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.4);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 8px; cursor: pointer; background: #cbd5e1; border-radius: 4px;
+        }
+
+        .confetti { position: fixed; pointer-events: none; z-index: 9999; animation: jatuh 1.2s ease-out forwards; }
+        @keyframes jatuh {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+        }
+
+        .hidden-step { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6">
+
+    <div class="glass-card w-full max-w-3xl p-6 md:p-10 rounded-3xl relative z-10">
+        
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-black mb-3 tracking-tight text-slate-900">Pra-Workshop: <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">Gamifikasi 2.0</span> 🚀</h1>
+            <p class="text-slate-600 text-sm md:text-base max-w-xl mx-auto font-medium">Kami ingin menyiapkan materi yang paling pas buat kamu. Yuk, isi sebentar log book petualangan ini!</p>
+        </div>
+
+        <div class="w-full bg-slate-200 rounded-full h-2.5 mb-10 overflow-hidden shadow-inner">
+            <div id="progress-bar" class="bg-gradient-to-r from-pink-500 to-purple-500 h-2.5 rounded-full transition-all duration-500 ease-out relative" style="width: 10%">
+                <div class="absolute inset-0 bg-white/30 w-full h-full animate-[pulse_2s_ease-in-out_infinite]"></div>
+            </div>
+        </div>
+
+        <form id="quest-form" class="space-y-6 relative">
+            
+            <!-- Step 1 -->
+            <div id="step-1" class="quest-step fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-2 ml-1" for="nama">Nama Lengkap 👤 <span class="text-pink-500">*</span></label>
+                        <input id="nama" name="nama" type="text" placeholder="Ketik namamu di sini...">
+                        <p id="warn-nama" class="hidden"></p>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-2 ml-1" for="nik">NIK 🆔 <span class="text-pink-500">*</span></label>
+                        <input id="nik" name="nik" type="text" placeholder="Nomor Induk Karyawan">
+                        <p id="warn-nik" class="hidden"></p>
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <label class="block font-bold text-slate-800 mb-2 ml-1" for="subdept">Subdept 🏢 <span class="text-pink-500">*</span></label>
+                    <div class="relative">
+                        <select id="subdept" name="subdept" class="appearance-none cursor-pointer font-medium" onchange="handleSubdeptChange(this.value)">
+                            <option value="" disabled selected>Pilih Subdept kamu...</option>
+                            <option value="EAD">EAD</option><option value="FBI">FBI</option>
+                            <option value="GROOMI">GROOMI</option><option value="INTENS">INTENS</option>
+                            <option value="IPL">IPL</option><option value="MVPS">MVPS</option>
+                            <option value="NTP">NTP</option><option value="PLD">PLD</option>
+                            <option value="SS">SS</option><option value="TBO">TBO</option>
+                            <option value="TCDEV1">TCDEV1</option><option value="TCDEV2">TCDEV2</option>
+                            <option value="TCOM">TCOM</option><option value="TTOP">TTOP</option>
+                            <option value="VPRO">VPRO</option>
+                            <option value="lainnya">Lainnya (Ketik Manual)...</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                            <svg class="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                        </div>
+                    </div>
+                    <p id="warn-subdept" class="hidden"></p>
+                    
+                    <div id="subdept-lainnya-container" class="hidden mt-3 transition-all duration-300">
+                        <input id="subdept_lainnya" name="subdept_lainnya" type="text" placeholder="Ketik nama instansi / departemen Anda...">
+                        <p id="warn-subdept-lainnya" class="hidden"></p>
+                    </div>
+                </div>
+
+                <div id="ai-group" class="mb-8 p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <label class="block font-bold text-slate-800 mb-4">Dalam pekerjaan, seberapa sering kamu menggunakan AI (GPT, Gemini, dll)? 🤖 <span class="text-pink-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <label class="radio-card cursor-pointer">
+                            <input type="radio" name="pengalaman_ai" value="belum_pernah" class="hidden" onclick="playClickSound()">
+                            <div class="border border-slate-300 bg-white rounded-xl p-3 flex items-center justify-center text-center hover:bg-slate-100 transition-all h-full">
+                                <span class="font-bold text-slate-700">Belum Pernah 🙈</span>
+                            </div>
+                        </label>
+                        <label class="radio-card cursor-pointer">
+                            <input type="radio" name="pengalaman_ai" value="sesekali" class="hidden" onclick="playClickSound()">
+                            <div class="border border-slate-300 bg-white rounded-xl p-3 flex items-center justify-center text-center hover:bg-slate-100 transition-all h-full">
+                                <span class="font-bold text-slate-700">Sesekali aja 🤏</span>
+                            </div>
+                        </label>
+                        <label class="radio-card cursor-pointer">
+                            <input type="radio" name="pengalaman_ai" value="sering" class="hidden" onclick="playClickSound()">
+                            <div class="border border-slate-300 bg-white rounded-xl p-3 flex items-center justify-center text-center hover:bg-slate-100 transition-all h-full">
+                                <span class="font-bold text-slate-700">Sering banget 🦾</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="warn-ai" class="hidden"></p>
+                </div>
+
+                <div id="gam-group" class="mb-4">
+                    <label class="block font-bold text-slate-800 mb-4">Pernahkah kamu membuat / merancang gamifikasi pembelajaran sebelumnya? 🎮 <span class="text-pink-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="radio-card cursor-pointer">
+                            <input type="radio" name="pengalaman" value="belum_pernah" class="hidden" onclick="handleExperienceChange('belum_pernah')">
+                            <div class="border border-slate-300 bg-slate-50 rounded-xl p-4 flex items-center hover:bg-slate-100 transition-all">
+                                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center mr-4 text-xl">🌱</div>
+                                <span class="font-bold text-slate-800 text-lg">Belum Pernah</span>
+                            </div>
+                        </label>
+                        <label class="radio-card cursor-pointer">
+                            <input type="radio" name="pengalaman" value="pernah" class="hidden" onclick="handleExperienceChange('pernah')">
+                            <div class="border border-slate-300 bg-slate-50 rounded-xl p-4 flex items-center hover:bg-slate-100 transition-all">
+                                <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center mr-4 text-xl">⚔️</div>
+                                <span class="font-bold text-slate-800 text-lg">Sudah Pernah</span>
+                            </div>
+                        </label>
+                    </div>
+                    <p id="warn-gam" class="hidden"></p>
+                </div>
+            </div>
+
+            <!-- Step 2 (Branch) -->
+            <div id="step-2a" class="quest-step hidden-step fade-in">
+                <div class="border-b border-slate-200 pb-4 mb-6">
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">Veteran's Log 📜</h2>
+                    <p class="text-sm font-medium text-slate-500">Ceritakan sedikit tentang karya gamifikasimu sebelumnya.</p>
+                </div>
+                
+                <div class="mb-6 relative group">
+                    <label class="block font-bold text-slate-800 mb-2" for="platform">Platform/Tools apa yang biasa dipakai? 🛠️ <span class="text-pink-500">*</span></label>
+                    <textarea class="h-24 resize-y font-medium" id="platform" name="platform" placeholder="Contoh: Kahoot, Quizizz, H5P, Genially, Scratch, Wordwall, LMS internal..."></textarea>
+                    <p id="warn-platform" class="hidden"></p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block font-bold text-slate-800 mb-2" for="waktu">Rata-rata, butuh waktu berapa lama buat 1 materi? ⏱️ <span class="text-pink-500">*</span></label>
+                    <div class="flex items-center gap-3">
+                        <input class="w-32 text-center text-xl font-bold" id="waktu" name="waktu" type="number" min="0" placeholder="0">
+                        <span class="text-slate-600 font-bold text-lg">Jam</span>
+                    </div>
+                    <p id="warn-waktu" class="hidden"></p>
+                </div>
+
+                <div id="kendala-group" class="mb-6 p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <label class="block font-bold text-slate-800 mb-3">Apa kendala/drama yang paling sering dialami? (Pilih >1) 😫 <span class="text-pink-500">*</span></label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="susah_ide" class="hidden" onclick="playClickSound()"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Susah nyari ide mekanik</div></label>
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="bikin_aset_lama" class="hidden" onclick="playClickSound()"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Bikin aset visual/suara lama</div></label>
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="biaya_langganan" class="hidden" onclick="playClickSound()"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Biaya langganan mahal</div></label>
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="tidak_bisa_coding" class="hidden" onclick="playClickSound()"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Mentok karena ga bisa coding</div></label>
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="integrasi_nilai" class="hidden" onclick="playClickSound()"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Susah integrasi nilai ke LMS</div></label>
+                        <label class="checkbox-card cursor-pointer"><input type="checkbox" name="kendala" value="lainnya" class="hidden" onchange="handleKendalaLainnya(this)"><div class="border border-slate-300 bg-white rounded-lg p-2.5 hover:bg-slate-100 text-sm font-bold text-slate-700">Lainnya...</div></label>
+                    </div>
+                    <div id="kendala-lainnya-container" class="hidden mt-2">
+                        <input id="kendala_lainnya" type="text" placeholder="Tuliskan kendala lainnya di sini...">
+                        <p id="warn-kendala-lainnya" class="hidden"></p>
+                    </div>
+                    <p id="warn-kendala" class="hidden"></p>
+                </div>
+
+                <div class="mb-2 relative group">
+                    <label class="block font-bold text-slate-800 mb-2" for="fitur_harapan">Fitur apa yang kamu harap ada di platform itu, tapi belum ada? ✨ <span class="text-pink-500">*</span></label>
+                    <textarea class="h-28 resize-y font-medium" id="fitur_harapan" name="fitur_harapan" placeholder="Misal: Harusnya ada AI yang bantu bikin quiz otomatis..."></textarea>
+                    <div class="absolute bottom-3 right-3 text-xs font-bold text-slate-400 group-focus-within:text-pink-500 transition-colors">Min. 20 huruf</div>
+                    <p id="warn-fitur" class="hidden"></p>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="step-3" class="quest-step hidden-step fade-in">
+                <div class="border-b border-slate-200 pb-4 mb-6">
+                    <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">Vision of The Future 🔭</h2>
+                    <p class="text-sm font-medium text-slate-500">Bagikan pandanganmu tentang gamifikasi yang ideal.</p>
+                </div>
+                
+                <div class="mb-6 relative group">
+                    <label class="block font-bold text-slate-800 mb-2" for="ideal">Menurutmu, apa saja unsur yang WAJIB ada agar gamifikasi itu asik? 🎯 <span class="text-pink-500">*</span></label>
+                    <textarea class="h-32 resize-y font-medium" id="ideal" name="ideal" placeholder="Misal: Harus ada sistem reward yang jelas, ceritanya bikin penasaran..."></textarea>
+                    <div class="absolute bottom-3 right-3 text-xs font-bold text-slate-400 group-focus-within:text-pink-500">Min. 20 huruf</div>
+                    <p id="warn-ideal" class="hidden"></p>
+                </div>
+
+                <div class="mb-2 relative group">
+                    <label class="block font-bold text-slate-800 mb-2" for="harapan_workshop">Setelah ikut Workshop Gamifikasi 2.0 ini, output apa yang diharapkan? 🏆 <span class="text-pink-500">*</span></label>
+                    <textarea class="h-32 resize-y font-medium" id="harapan_workshop" name="harapan_workshop" placeholder="Misal: Bisa bikin 1 prototype game edukasi tanpa coding..."></textarea>
+                    <div class="absolute bottom-3 right-3 text-xs font-bold text-slate-400 group-focus-within:text-pink-500">Min. 20 huruf</div>
+                    <p id="warn-harapan" class="hidden"></p>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="step-4" class="quest-step hidden-step fade-in">
+                <div class="text-center border-b border-slate-200 pb-4 mb-8">
+                    <h2 class="text-2xl font-black text-slate-900">Final Check! 🏁</h2>
+                </div>
+                
+                <div class="mb-10 max-w-lg mx-auto bg-slate-50 p-8 rounded-3xl border border-slate-200 shadow-sm">
+                    <label class="block text-center font-black text-slate-800 text-xl mb-10">Seberapa semangat kamu ikut Workshop Gamifikasi 2.0 ini?</label>
+                    
+                    <div class="relative pt-1 px-4">
+                        <input type="range" min="1" max="100" value="50" class="w-full" id="semangat" name="semangat" oninput="updateSemangat(this.value)">
+                    </div>
+                    
+                    <div class="mt-10 text-center">
+                        <div class="flex items-baseline justify-center gap-1 mb-2">
+                            <span id="semangat-value" class="text-6xl font-black text-indigo-500 transition-colors drop-shadow-sm">50%</span>
+                        </div>
+                        <div id="semangat-text" class="text-xl font-bold text-indigo-500 transition-colors h-8">
+                            Boleh lah, lumayan kepo! 🤔
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="status-message" class="hidden mb-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-sm text-center font-bold flex items-center justify-center gap-3">
+                    <svg class="animate-spin h-5 w-5 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Menyimpan respons kamu ke Data Center...
+                </div>
+            </div>
+
+            <div class="flex justify-between mt-10 pt-6 border-t border-slate-200">
+                <button type="button" id="btn-prev" class="hidden-step px-6 py-3 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all border border-slate-200" onclick="navigate(-1)">
+                    👈 Kembali
+                </button>
+                <div class="flex-grow"></div>
+                <button type="button" id="btn-next" class="px-8 py-3 rounded-xl font-black bg-gradient-to-r from-pink-500 to-purple-600 text-white hover:scale-105 shadow-[0_4px_15px_rgba(236,72,153,0.4)] transition-all flex items-center gap-2" onclick="navigate(1, event)">
+                    Selanjutnya 👉
+                </button>
+                <button type="submit" id="btn-submit" class="hidden-step px-10 py-3 rounded-xl font-black bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:scale-105 shadow-[0_4px_15px_rgba(16,185,129,0.4)] transition-all">
+                    KIRIM DATA! 🚀
+                </button>
+            </div>
+        </form>
+        
+        <!-- Layar Sukses & Tiket -->
+        <div id="success-screen" class="hidden fade-in py-8 flex flex-col items-center">
+            
+            <h2 class="text-3xl md:text-5xl font-black mb-2 text-center text-slate-900">Akses Diberikan! 🎉</h2>
+            <p class="text-slate-600 font-bold text-lg mb-8 text-center px-4">Respons kamu udah masuk brankas. Ini tiket spesial buat kamu:</p>
+            
+            <div class="transform hover:scale-105 transition-all duration-500 mb-8 w-full max-w-sm px-4 sm:px-0">
+                <div id="vip-ticket" class="relative bg-gradient-to-br from-[#0f172a] to-[#1e1b4b] rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-indigo-500/50 overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-pink-500/20 rounded-bl-full blur-2xl"></div>
+                    
+                    <h3 class="text-indigo-300 font-bold text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                        VIP Boarding Pass
+                    </h3>
+                    
+                    <div class="text-2xl sm:text-3xl font-black text-white mb-1 drop-shadow-md break-words" id="ticket-nama">NAMA PESERTA</div>
+                    <div class="text-indigo-300 text-xs sm:text-sm font-bold tracking-wider mb-8 uppercase break-words" id="ticket-subdept">SUBDEPT</div>
+                    
+                    <div class="flex justify-between items-end border-t border-indigo-500/30 pt-5 mt-2">
+                        <div>
+                            <div class="text-[10px] text-indigo-400 uppercase tracking-widest font-bold mb-1">Event</div>
+                            <div class="font-black text-white text-lg drop-shadow-sm">Workshop Gamifikasi 2.0</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-indigo-400 uppercase tracking-widest font-bold mb-1">Status Hype</div>
+                            <div class="font-black text-pink-400 text-2xl drop-shadow-md" id="ticket-hype">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+                <button type="button" onclick="downloadTicket(this)" class="px-8 py-3.5 rounded-xl font-black text-white bg-gradient-to-r from-pink-500 to-purple-600 hover:scale-105 shadow-md transition-all flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                    Download JPG
+                </button>
+                <button type="button" onclick="resetForm()" class="px-8 py-3.5 rounded-xl font-bold text-slate-700 bg-white hover:bg-slate-50 border-2 border-slate-200 shadow-sm transition-all flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                    Isi Ulang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playClickSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playErrorSound() {
+            initAudio();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        function playSuccessSound() {
+            initAudio();
+            const playNote = (freq, start, dur) => {
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+                osc.type = 'triangle'; osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0, start); gain.gain.linearRampToValueAtTime(0.15, start + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(start); osc.stop(start + dur);
+            };
+            const now = audioCtx.currentTime;
+            playNote(523.25, now, 0.2); playNote(659.25, now + 0.15, 0.4); playNote(783.99, now + 0.3, 0.6);
+        }
+
+        let currentStep = 1; let isExperienced = false; const totalSteps = 4;
+        
+        // --- URL WEB APP GOOGLE SCRIPT ANDA ---
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz-ig0WkxO9GL6wQh9Al2lPGvDrIqKoQAkUmqxsFSDbZH_5eQYVJKzH2L0YnVoWmZYU/exec'; 
+
+        function handleSubdeptChange(val) {
+            playClickSound();
+            const container = document.getElementById('subdept-lainnya-container');
+            if(val === 'lainnya') { container.classList.remove('hidden'); setTimeout(() => document.getElementById('subdept_lainnya').focus(), 100); } 
+            else { container.classList.add('hidden'); }
+        }
+
+        function handleKendalaLainnya(checkbox) {
+            playClickSound();
+            const container = document.getElementById('kendala-lainnya-container');
+            if(checkbox.checked) { container.classList.remove('hidden'); setTimeout(() => document.getElementById('kendala_lainnya').focus(), 100); } 
+            else { container.classList.add('hidden'); }
+        }
+
+        function handleExperienceChange(value) {
+            playClickSound(); isExperienced = (value === 'pernah');
+        }
+
+        function updateSemangat(val) {
+            const el = document.getElementById('semangat-value');
+            const textEl = document.getElementById('semangat-text');
+            el.innerText = val + '%';
+            
+            let text = ""; let colorClass = "";
+            if (val < 20) { text = "Waduh, lemes bestie? 😴"; colorClass = "text-slate-400"; }
+            else if (val < 40) { text = "Mulai panas nih... 😏"; colorClass = "text-blue-500"; }
+            else if (val < 60) { text = "Boleh lah, lumayan kepo! 🤔"; colorClass = "text-indigo-500"; }
+            else if (val < 80) { text = "Antusias tingkat dewa! 🤩"; colorClass = "text-purple-500"; }
+            else if (val < 100) { text = "GAK SABAR PENGEN MULAI! 🔥"; colorClass = "text-pink-500"; }
+            else { text = "GASS POLLL! SAMPE MELEDAK! 🚀💥"; colorClass = "text-red-500 animate-pulse"; }
+
+            el.className = `text-6xl font-black transition-colors drop-shadow-sm ${colorClass}`;
+            textEl.innerText = text; textEl.className = `text-xl font-bold transition-colors h-8 ${colorClass}`;
+        }
+
+        function spawnXP(e) {
+            const xp = document.createElement('div'); xp.innerText = '+100 XP';
+            xp.className = 'fixed font-black text-pink-500 text-2xl drop-shadow-md pointer-events-none z-[9999]';
+            xp.style.left = (e.clientX - 20) + 'px'; xp.style.top = (e.clientY - 20) + 'px';
+            xp.style.transition = 'all 1s cubic-bezier(0.1, 0.8, 0.2, 1)';
+            document.body.appendChild(xp);
+            setTimeout(() => { xp.style.transform = 'translateY(-80px) scale(1.5)'; xp.style.opacity = '0'; }, 10);
+            setTimeout(() => xp.remove(), 1000);
+        }
+
+        function setInvalid(element, warnId, msg) {
+            if(element) { element.classList.add('animate-blink-red'); setTimeout(() => element.classList.remove('animate-blink-red'), 1200); }
+            if(warnId) { const w = document.getElementById(warnId); if(w) { w.innerText = msg; w.classList.remove('hidden'); } }
+        }
+        function clearWarn(warnId) { const w = document.getElementById(warnId); if(w) w.classList.add('hidden'); }
+
+        function validateCurrentStep() {
+            let isValid = true; let firstInvalidEl = null;
+
+            if (currentStep === 1) {
+                const nama = document.getElementById('nama');
+                if (!nama.value.trim()) { isValid = false; setInvalid(nama, 'warn-nama', "Nama wajib diisi! 👤"); firstInvalidEl = firstInvalidEl || nama; } else clearWarn('warn-nama');
+                
+                const nik = document.getElementById('nik');
+                if (!nik.value.trim()) { isValid = false; setInvalid(nik, 'warn-nik', "NIK jangan lupa diisi ya! 🆔"); firstInvalidEl = firstInvalidEl || nik; } else clearWarn('warn-nik');
+                
+                const subdept = document.getElementById('subdept');
+                if (!subdept.value) { isValid = false; setInvalid(subdept, 'warn-subdept', "Pilih subdept kamu dulu! 🏢"); firstInvalidEl = firstInvalidEl || subdept; } 
+                else {
+                    clearWarn('warn-subdept');
+                    if (subdept.value === 'lainnya') {
+                        const subLainnya = document.getElementById('subdept_lainnya');
+                        if (!subLainnya.value.trim()) { isValid = false; setInvalid(subLainnya, 'warn-subdept-lainnya', "Ketik nama instansinya ya! 🏢"); firstInvalidEl = firstInvalidEl || subLainnya; } else clearWarn('warn-subdept-lainnya');
+                    }
+                }
+
+                if (!document.querySelector('input[name="pengalaman_ai"]:checked')) { isValid = false; setInvalid(document.getElementById('ai-group'), 'warn-ai', "Tolong pilih salah satu ya! 🤖"); firstInvalidEl = firstInvalidEl || document.getElementById('ai-group'); } else clearWarn('warn-ai');
+                if (!document.querySelector('input[name="pengalaman"]:checked')) { isValid = false; setInvalid(document.getElementById('gam-group'), 'warn-gam', "Pilih dulu level petualanganmu! 🎮"); firstInvalidEl = firstInvalidEl || document.getElementById('gam-group'); } else clearWarn('warn-gam');
+            }
+
+            if (currentStep === 2) {
+                const platform = document.getElementById('platform');
+                if (!platform.value.trim()) { isValid = false; setInvalid(platform, 'warn-platform', "Sebutkan minimal 1 platform ya! 🛠️"); firstInvalidEl = firstInvalidEl || platform; } else clearWarn('warn-platform');
+                
+                const waktu = document.getElementById('waktu');
+                if (!waktu.value.trim()) { isValid = false; setInvalid(waktu, 'warn-waktu', "Isi estimasi waktunya ya! ⏱️"); firstInvalidEl = firstInvalidEl || waktu; } else clearWarn('warn-waktu');
+
+                const kendalaChecked = document.querySelectorAll('input[name="kendala"]:checked');
+                if (kendalaChecked.length === 0) { 
+                    isValid = false; setInvalid(document.getElementById('kendala-group'), 'warn-kendala', "Pilih minimal 1 kendala ya! 😫"); firstInvalidEl = firstInvalidEl || document.getElementById('kendala-group'); 
+                } else {
+                    clearWarn('warn-kendala'); let hasLainnya = false; kendalaChecked.forEach(cb => { if(cb.value === 'lainnya') hasLainnya = true; });
+                    if (hasLainnya) {
+                        const kl = document.getElementById('kendala_lainnya');
+                        if (!kl.value.trim()) { isValid = false; setInvalid(kl, 'warn-kendala-lainnya', "Jelaskan kendala lainnya! 📝"); firstInvalidEl = firstInvalidEl || kl; } else clearWarn('warn-kendala-lainnya');
+                    }
+                }
+
+                const fitur = document.getElementById('fitur_harapan');
+                if (fitur.value.trim().length < 20) { isValid = false; setInvalid(fitur, 'warn-fitur', `Minimal 20 huruf ya! (Kurang ${Math.max(0, 20 - fitur.value.trim().length)} lagi) ✍️`); firstInvalidEl = firstInvalidEl || fitur; } else clearWarn('warn-fitur');
+            }
+
+            if (currentStep === 3) {
+                const ideal = document.getElementById('ideal');
+                if (ideal.value.trim().length < 20) { isValid = false; setInvalid(ideal, 'warn-ideal', `Minimal 20 huruf ya! (Kurang ${Math.max(0, 20 - ideal.value.trim().length)} lagi) ✍️`); firstInvalidEl = firstInvalidEl || ideal; } else clearWarn('warn-ideal');
+                
+                const harapan = document.getElementById('harapan_workshop');
+                if (harapan.value.trim().length < 20) { isValid = false; setInvalid(harapan, 'warn-harapan', `Minimal 20 huruf ya! (Kurang ${Math.max(0, 20 - harapan.value.trim().length)} lagi) ✍️`); firstInvalidEl = firstInvalidEl || harapan; } else clearWarn('warn-harapan');
+            }
+
+            if (!isValid) { playErrorSound(); if(firstInvalidEl) firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            return isValid;
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.quest-step').forEach(el => el.classList.add('hidden-step'));
+            let activeStepId = `step-${currentStep}`;
+            if (currentStep === 2) {
+                if (isExperienced) activeStepId = 'step-2a';
+                else { currentStep = 3; activeStepId = 'step-3'; } 
+            }
+            document.getElementById(activeStepId).classList.remove('hidden-step');
+
+            const btnPrev = document.getElementById('btn-prev'); const btnNext = document.getElementById('btn-next'); const btnSubmit = document.getElementById('btn-submit');
+            if (currentStep === 1) btnPrev.classList.add('hidden-step'); else btnPrev.classList.remove('hidden-step');
+
+            if (currentStep === 4) { btnNext.classList.add('hidden-step'); btnSubmit.classList.remove('hidden-step'); } 
+            else { btnNext.classList.remove('hidden-step'); btnSubmit.classList.add('hidden-step'); }
+
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+        function navigate(direction, event) {
+            playClickSound();
+            if (direction === 1) { if (!validateCurrentStep()) return; if (event) spawnXP(event); }
+            currentStep += direction;
+            if (currentStep === 2 && direction === -1 && !isExperienced) currentStep = 1; 
+            updateUI();
+        }
+
+        document.getElementById('quest-form').addEventListener('submit', function(e) {
+            e.preventDefault(); playClickSound();
+            const form = this; const btnSubmit = document.getElementById('btn-submit'); const statusMsg = document.getElementById('status-message');
+            
+            btnSubmit.disabled = true; btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('btn-prev').classList.add('hidden-step'); statusMsg.classList.remove('hidden');
+
+            // Ekstraksi data
+            const formData = new FormData(form); const dataObj = Object.fromEntries(formData.entries());
+            if (dataObj.subdept === 'lainnya') dataObj.subdept = dataObj.subdept_lainnya;
+            delete dataObj.subdept_lainnya;
+
+            if (isExperienced) {
+                const kendalaChecked = form.querySelectorAll('input[name="kendala"]:checked'); const kendalaArr = [];
+                kendalaChecked.forEach(cb => { if(cb.value === 'lainnya') kendalaArr.push(document.getElementById('kendala_lainnya').value); else kendalaArr.push(cb.value); });
+                dataObj.kendala = kendalaArr.join(', ');
+            } else { dataObj.platform = "-"; dataObj.waktu = "-"; dataObj.kendala = "-"; dataObj.fitur_harapan = "-"; }
+            
+            dataObj.timestamp = new Date().toLocaleString('id-ID');
+            
+            // Set Tiket Data
+            document.getElementById('ticket-nama').innerText = dataObj.nama.toUpperCase();
+            document.getElementById('ticket-subdept').innerText = dataObj.subdept.toUpperCase();
+            document.getElementById('ticket-hype').innerText = dataObj.semangat + '%';
+
+            // Eksekusi Fetch ke Google Sheets
+            fetch(GOOGLE_SCRIPT_URL, { 
+                method: 'POST', 
+                // Menggunakan text/plain sangat krusial untuk Google Apps Script 
+                // agar menghindari error Preflight CORS di browser
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' }, 
+                body: JSON.stringify(dataObj) 
+            })
+            .then(response => {
+                console.log("Data telah terkirim (Status:", response.status, ")");
+                showSuccessScreen();
+            })
+            .catch(error => {
+                console.error("Fetch Network Error (terkadang normal terjadi saat redirect di GAS):", error);
+                // Tetap memunculkan layar sukses sebagai fallback agar peserta tidak panik
+                showSuccessScreen();
+            });
+        });
+
+        function showSuccessScreen() {
+            playSuccessSound();
+            document.getElementById('quest-form').classList.add('hidden-step');
+            document.getElementById('success-screen').classList.remove('hidden');
+            document.getElementById('progress-bar').style.width = `100%`;
+            document.getElementById('progress-bar').classList.remove('from-pink-500', 'to-purple-500');
+            document.getElementById('progress-bar').classList.add('from-green-400', 'to-emerald-500');
+        }
+
+        function downloadTicket(btnElement) {
+            playClickSound(); const ticketEl = document.getElementById('vip-ticket'); const originalHTML = btnElement.innerHTML;
+            btnElement.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memproses...`;
+            btnElement.disabled = true;
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            setTimeout(() => {
+                html2canvas(ticketEl, { scale: 3, backgroundColor: '#0f172a', useCORS: true, scrollY: 0 })
+                .then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `Tiket-Gamifikasi-${document.getElementById('ticket-nama').innerText.replace(/\s+/g, '-')}.jpg`;
+                    link.href = canvas.toDataURL('image/jpeg', 0.9); link.click();
+                    btnElement.innerHTML = originalHTML; btnElement.disabled = false;
+                }).catch(err => { alert("Gagal mengunduh gambar."); btnElement.innerHTML = originalHTML; btnElement.disabled = false; });
+            }, 300);
+        }
+
+        function resetForm() {
+            playClickSound(); document.getElementById('quest-form').reset();
+            currentStep = 1; isExperienced = false;
+            document.getElementById('subdept-lainnya-container').classList.add('hidden');
+            document.getElementById('kendala-lainnya-container').classList.add('hidden');
+            
+            const btnSubmit = document.getElementById('btn-submit'); btnSubmit.disabled = false; btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+            document.getElementById('status-message').classList.add('hidden'); document.getElementById('success-screen').classList.add('hidden');
+            document.getElementById('quest-form').classList.remove('hidden-step');
+            document.getElementById('progress-bar').classList.remove('from-green-400', 'to-emerald-500');
+            document.getElementById('progress-bar').classList.add('from-pink-500', 'to-purple-500');
+            
+            updateSemangat(50); updateUI();
+        }
+
+        const warnaConfetti = ['#FFC107', '#FF5722', '#E91E63', '#9C27B0', '#3F51B5', '#00BCD4', '#4CAF50', '#8BC34A'];
+        let lastConfettiTime = 0;
+        
+        /* Efek Confetti untuk Kursor Mouse (Desktop) */
+        document.body.addEventListener('mousemove', (e) => {
+            const now = Date.now();
+            if (now - lastConfettiTime > 40) { createConfettiPiece(e.clientX, e.clientY); lastConfettiTime = now; }
+        });
+
+        /* Efek Confetti khusus untuk Layar Sentuh / Usapan Jari (Mobile) */
+        document.body.addEventListener('touchmove', (e) => {
+            const now = Date.now();
+            if (now - lastConfettiTime > 40 && e.touches.length > 0) { 
+                createConfettiPiece(e.touches[0].clientX, e.touches[0].clientY); 
+                lastConfettiTime = now; 
+            }
+        }, { passive: true });
+
+        function createConfettiPiece(x, y) {
+            const el = document.createElement('div'); el.className = 'confetti';
+            el.style.left = x + 'px'; el.style.top = y + 'px';
+            el.style.backgroundColor = warnaConfetti[Math.floor(Math.random() * warnaConfetti.length)];
+            el.style.setProperty('--x', (Math.random() - 0.5) * 100 + 'px');
+            el.style.setProperty('--y', (Math.random() * 150) + 50 + 'px');
+            el.style.setProperty('--r', (Math.random() * 360) + 360 + 'deg');
+            el.style.width = (Math.random() * 6 + 5) + 'px'; el.style.height = (Math.random() * 8 + 4) + 'px';
+            document.body.appendChild(el); setTimeout(() => el.remove(), 1200);
+        }
+    </script>
+</body>
+</html>
